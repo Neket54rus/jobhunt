@@ -3,15 +3,17 @@
 Проверка: const init = once(() => Math.random()); init() === init().
 */
 
-function once(fn) {
+function once<T, A extends unknown[], R>(
+    fn?: (this: T, ...args: A) => R,
+): (this: T, ...args: A) => R | null {
     let called = false
-    let result = null
+    let result: R | null = null
 
-    return function (...args) {
+    return function (this, ...args) {
         if (called) return result
 
         called = true
-        result = fn.call(this, ...args)
+        result = fn!.call(this, ...args)
         fn = undefined
         return result
     }
@@ -35,22 +37,22 @@ counter()
 console.log(calls2 === 1) // true
 
 // 4. Аргументы передаются при первом вызове
-const double = once((x) => x * 2)
+const double = once((x: number) => x * 2)
 console.log(double(5) === 10) // true
 
 // 5. Аргументы следующих вызовов игнорируются
-const double2 = once((x) => x * 2)
+const double2 = once((x: number) => x * 2)
 double2(5)
 console.log(double2(100) === 10) // true
 
 // 6. Несколько аргументов
-const sum = once((a, b, c) => a + b + c)
+const sum = once((a: number, b: number, c: number) => a + b + c)
 console.log(sum(1, 2, 3) === 6) // true
 
 // 7. this сохраняется
 const obj = {
     name: 'Nikita',
-    greet: once(function () {
+    greet: once(function (this: { name: string }) {
         return this.name
     }),
 }

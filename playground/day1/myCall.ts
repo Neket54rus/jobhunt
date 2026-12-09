@@ -4,12 +4,22 @@
 Подсказка: временно положи функцию в контекст под ключом-Symbol.
 */
 
-Function.prototype.myCall = function (context, ...args) {
-    context['fn'] = this
-    return context.fn(...args)
+declare global {
+    interface Function {
+        myCall: (context: object, ...args: unknown[]) => unknown
+    }
 }
 
-function f(a, b) {
+Function.prototype.myCall = function (context, ...args) {
+    const fn = Symbol('fn')
+    type Tagged = { [fn]?: Function }
+    const ctx = context as Tagged
+
+    ctx[fn] = this
+    return ctx[fn](...args)
+}
+
+function f(this: { x: number }, a: number, b: number) {
     return this.x + a + b
 }
 

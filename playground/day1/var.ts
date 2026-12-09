@@ -14,4 +14,4 @@ for (let i = 0; i < 3; i++) {
     console.log(i)
 })(4)
 
-setTimeout((a, b) => console.log(a, b), 0, 'привет', 'мир') // привет мир
+setTimeout((a: number, b: number) => console.log(a, b), 0, 'привет', 'мир') // привет мир

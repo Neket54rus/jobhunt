@@ -5,16 +5,16 @@
 - Отдельно запиши в README, что теряет JSON.parse(JSON.stringify(x)) и чем от твоей функции отличается structuredClone.
 */
 
-const weakMap = []
+function deepClone<T>(value: T): T
 
-function deepClone(value) {
+function deepClone(value: unknown): unknown {
     const valueType = Object.prototype.toString
         .call(value)
         .slice(8, -1)
         .toLowerCase()
 
-    if (valueType === 'object') {
-        const newObj = {}
+    if (valueType === 'object' && typeof value === 'object' && value !== null) {
+        const newObj: Record<string, unknown> = {}
 
         for (const [k, v] of Object.entries(value)) {
             newObj[k] = deepClone(v)
@@ -23,18 +23,21 @@ function deepClone(value) {
         return newObj
     }
 
-    if (valueType === 'array') {
-        return value.map((v) => deepClone(v))
+    if (valueType === 'array' && Array.isArray(value)) {
+        return value.map((v: unknown) => deepClone(v))
     }
 
-    if (valueType === 'date') {
+    if (valueType === 'date' && value instanceof Date) {
         return new Date(value)
     }
-    if (valueType === 'regexp') {
+    if (
+        valueType === 'regexp' &&
+        (typeof value === 'string' || value instanceof RegExp)
+    ) {
         return new RegExp(value)
     }
-    if (valueType === 'map') {
-        const newMap = new Map()
+    if (valueType === 'map' && value instanceof Map) {
+        const newMap = new Map<unknown, unknown>()
 
         for (const [k, v] of value) {
             newMap.set(k, deepClone(v))
@@ -42,7 +45,7 @@ function deepClone(value) {
 
         return newMap
     }
-    if (valueType === 'set') {
+    if (valueType === 'set' && value instanceof Set) {
         const newSet = new Set()
 
         for (const v of value) {

@@ -1,7 +1,7 @@
 console.log('A')
 const p = new Promise((resolve) => {
     console.log('B')
-    resolve()
+    resolve(null)
     console.log('C')
 })
 p.then(() => console.log('D'))

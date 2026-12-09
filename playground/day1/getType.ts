@@ -3,7 +3,7 @@
 Проверка: getType(null) === 'null', getType([]) === 'array', getType(new Date()) === 'date'.
 */
 
-function getType(value) {
+function getType<T>(value: T): string {
     return Object.prototype.toString.call(value).slice(8, -1).toLowerCase()
 }
 

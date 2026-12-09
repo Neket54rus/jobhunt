@@ -6,13 +6,16 @@ myNew воспроизводит все шаги оператора new, вкл�
 В комментарии ответь, чем prototype отличается от __proto__.
 */
 
-function myNew(Ctor, ...args) {
-    const newObj = Object.create(Ctor.prototype)
-    const callResult = Ctor.call(newObj, ...args)
+function myNew<A extends unknown[], I>(
+    Ctor: new (...args: A) => I,
+    ...args: A
+): I {
+    const newObj: I = Object.create(Ctor.prototype)
+    const callResult: unknown = Ctor.call(newObj, ...args)
 
     const type =
         (typeof callResult === 'object' && callResult !== null) ||
         typeof callResult === 'function'
 
-    return type ? callResult : newObj
+    return type ? (callResult as I) : newObj
 }

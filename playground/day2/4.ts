@@ -12,7 +12,7 @@ setTimeout(() => console.log('setTimeout'), 0)
 foo()
 new Promise((resolve) => {
     console.log('promise1')
-    resolve()
+    resolve(null)
 }).then(() => console.log('promise2'))
 console.log('script end')
 

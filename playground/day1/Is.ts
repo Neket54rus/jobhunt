@@ -3,7 +3,7 @@
 Проверка: is(NaN, NaN) === true, is(0, -0) === false, is(1, 1) === true, is({}, {}) === false.
 */
 
-function is(a, b) {
+function is(a: unknown, b: unknown): boolean {
     if (a !== a && b !== b) {
         return true
     }
@@ -54,5 +54,5 @@ console.log(is({}, {})) // false
 console.log(is([], [])) // false
 const obj = {}
 console.log(is(obj, obj)) // true
-const arr = []
+const arr: unknown[] = []
 console.log(is(arr, arr)) // true

@@ -5,11 +5,14 @@
 У наследников должны быть геттер area, статический метод Shape.compare(a, b) и приватное поле #id.
 */
 
-class Shape {
+abstract class Shape {
+    name: string
+    nextId = 0
+
     static nextId = 1
     #id = 0
 
-    constructor(name) {
+    constructor(name: string) {
         this.name = name
         this.#id = this.nextId
         this.nextId++
@@ -19,13 +22,17 @@ class Shape {
         return `${this.name} #${this.#id}, площадь ${this.area}`
     }
 
-    static compare(a, b) {
+    abstract get area(): number
+
+    static compare(a: Shape, b: Shape) {
         return a.area - b.area
     }
 }
 
 class Circle extends Shape {
-    constructor(r) {
+    r = 0
+
+    constructor(r: number) {
         super('Круг')
         this.r = r
     }
@@ -36,7 +43,10 @@ class Circle extends Shape {
 }
 
 class Rect extends Shape {
-    constructor(w, h) {
+    w = 0
+    h = 0
+
+    constructor(w: number, h: number) {
         super('Прямоугольник')
         this.w = w
         this.h = h

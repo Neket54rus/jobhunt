@@ -7,14 +7,17 @@
 - Бонус 2: для асинхронной функции кэшируется промис, а если он отклонён, запись удаляется из кэша.
 */
 
-function memoize(fn, resolver) {
-    const mapResult = new Map()
+function memoize<A extends unknown[], R>(
+    fn: (...args: A) => R,
+    resolver?: (...args: A) => string,
+): (...args: A) => R {
+    const mapResult = new Map<unknown, R>()
 
     return (...args) => {
         const key = resolver ? resolver(...args) : args[0]
 
         if (mapResult.has(key)) {
-            return mapResult.get(key)
+            return mapResult.get(key) as R
         }
 
         const resultFn = fn(...args)
@@ -23,7 +26,7 @@ function memoize(fn, resolver) {
     }
 }
 
-function slowSquare(n) {
+function slowSquare(n: number) {
     return n * n
 }
 
@@ -33,7 +36,7 @@ console.log(fastSquare(4)) // не считает, берёт из кэша: 16
 console.log(fastSquare(5)) // считает: 25
 
 const sum = memoize(
-    (a, b) => a + b,
+    (a: number, b: number) => a + b,
     (a, b) => `${a},${b}`,
 )
 console.log(sum(1, 2))

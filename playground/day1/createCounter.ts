@@ -1,7 +1,14 @@
 // переменная коунт хранится в каждом экземляре вызова функции createCounter. так работает змыкаие, переменная count создается только в своей области видимости, а у каждого вызова функции она своя.
 
-function createCounter(initalValue = 0) {
-    let count = initalValue
+interface Counter {
+    inc: () => void
+    dec: () => void
+    reset: () => void
+    value: () => number
+}
+
+function createCounter(initialValue = 0): Counter {
+    let count = initialValue
 
     function inc() {
         count++
@@ -12,7 +19,7 @@ function createCounter(initalValue = 0) {
     }
 
     function reset() {
-        count = initalValue
+        count = initialValue
     }
 
     function value() {
