@@ -118,6 +118,23 @@ app.patch('vacancies/:id', (_, res, { params, body }) => {
     sendJSON(res, 400, { error: 'Invalid ID' })
 })
 
+app.delete('vacancies/:id', (_, res, { params }) => {
+    const id = Number(params.id)
+
+    if (Number.isInteger(id) && id > 0) {
+        if (!vacancies.get(id)) {
+            sendJSON(res, 404, { error: 'Not found' })
+            return
+        }
+
+        vacancies.delete(id)
+        sendJSON(res, 204, {})
+        return
+    }
+
+    sendJSON(res, 400, { error: 'Invalid ID' })
+})
+
 app.listen(3000, () => {
     console.log('Server running on http://localhost:3000')
 })

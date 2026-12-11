@@ -117,5 +117,6 @@ export function createApi() {
         get: register('GET'),
         post: register('POST'),
         patch: register('PATCH'),
+        delete: register('DELETE'),
     }
 }
