@@ -2,6 +2,7 @@ import http, { IncomingMessage, ServerResponse } from 'node:http'
 import { sendJSON } from './sendJSON'
 import { matchPath } from './matchPath'
 import { readJsonBody } from './readJsonBody'
+import { HttpError } from './HttpError'
 
 interface Route {
     method: string
@@ -13,7 +14,7 @@ interface Route {
             params: Record<string, string>
             body: unknown
         },
-    ) => void
+    ) => void | Promise<void>
 }
 
 type ExtractParamNames<P extends string> =
@@ -30,32 +31,66 @@ export function createApi() {
 
     function listen(port: number | string, cb?: () => void) {
         const server = http.createServer(async (req, res) => {
-            const url = new URL(
-                req.url ?? '/',
-                `http://${req.headers.host ?? 'localhost'}`,
-            )
+            try {
+                const url = new URL(
+                    req.url ?? '/',
+                    `http://${req.headers.host ?? 'localhost'}`,
+                )
 
-            for (const route of routes) {
-                if (req.method === route.method) {
-                    const params = matchPath(route.path, url.pathname)
+                for (const route of routes) {
+                    if (req.method === route.method) {
+                        const params = matchPath(route.path, url.pathname)
 
-                    if (params) {
-                        if (
-                            route.method === 'GET' ||
-                            route.method === 'DELETE'
-                        ) {
-                            route.cb(req, res, { params, body: {} })
+                        if (params) {
+                            if (
+                                route.method === 'GET' ||
+                                route.method === 'DELETE'
+                            ) {
+                                await route.cb(req, res, { params, body: {} })
+                                return
+                            }
+
+                            if (
+                                !req.headers['content-type']
+                                    ?.toLowerCase()
+                                    .startsWith('application/json')
+                            ) {
+                                sendJSON(res, 415, {
+                                    error: 'Unsupported Media Type',
+                                })
+                                return
+                            }
+
+                            let body: unknown
+                            body = await readJsonBody(req)
+
+                            await route.cb(req, res, {
+                                params: params,
+                                body: body,
+                            })
                             return
                         }
-
-                        const body = await readJsonBody(req)
-                        route.cb(req, res, { params: params, body: body })
-                        return
                     }
                 }
-            }
 
-            sendJSON(res, 404, { error: 'Not found' })
+                sendJSON(res, 404, { error: 'Not found' })
+            } catch (error) {
+                if (res.headersSent) {
+                    return
+                }
+
+                if (error instanceof HttpError) {
+                    console.log(error)
+                    sendJSON(res, error.statusCode, { error: error.message })
+                    return
+                }
+
+                if (!res.headersSent) {
+                    console.log(error)
+                    sendJSON(res, 500, { error: 'Internal Server Error' })
+                    return
+                }
+            }
         })
 
         server.listen(port, cb)
@@ -71,7 +106,7 @@ export function createApi() {
                     params: ExtractParams<P>
                     body: unknown
                 },
-            ) => void,
+            ) => void | Promise<void>,
         ) {
             routes.push({ method: method, path, cb: cb as Route['cb'] })
         }
